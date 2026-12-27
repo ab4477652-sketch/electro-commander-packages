@@ -48,13 +48,15 @@ jobs:
           ref: master
           path: termux-packages
 
-      - name: Stage ECS source and package recipe
+      - name: Stage ECS source, license, and package recipe
         run: |
           mkdir -p termux-packages/sources/electro-commander-agent
           cp -a ecs-source/agent/. termux-packages/sources/electro-commander-agent/
+          cp LICENSE termux-packages/sources/electro-commander-agent/LICENSE
           mkdir -p termux-packages/packages/electro-commander
           cp termux/electro-commander/build.sh termux-packages/packages/electro-commander/build.sh
           bash -n termux-packages/packages/electro-commander/build.sh
+          test -s termux-packages/sources/electro-commander-agent/LICENSE
 
       - name: Build native Termux package
         working-directory: termux-packages
@@ -70,6 +72,7 @@ jobs:
           package="${packages[0]}"
           test "$(dpkg-deb -f "$package" Package)" = "electro-commander"
           test "$(dpkg-deb -f "$package" Architecture)" = "all"
+          test "$(dpkg-deb -f "$package" Version)" = "${{ inputs.version }}"
           test "$(dpkg-deb -f "$package" Depends)" = "python, python-pip, ca-certificates"
           dpkg-deb --contents "$package" | grep -q '/share/electro-commander/wheels/'
           control_dir="$(mktemp -d)"

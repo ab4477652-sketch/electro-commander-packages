@@ -1,4 +1,5 @@
 name: Build and publish signed APT repository
+
 on:
   workflow_dispatch:
     inputs:
@@ -6,22 +7,28 @@ on:
         description: ECS agent version to package
         required: true
         type: string
+
 permissions:
   contents: write
   pages: write
   id-token: write
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Validate publishing configuration
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
           ECS_SOURCE_REPO_TOKEN: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
         run: |
           test -n "$ECS_APT_SIGNING_KEY" || { echo 'Set ECS_APT_SIGNING_KEY in repository Actions secrets.'; exit 1; }
+          test -n "$ECS_APT_SIGNING_KEY_ID" || { echo 'Set ECS_APT_SIGNING_KEY_ID in repository Actions secrets.'; exit 1; }
           test -n "$ECS_SOURCE_REPO_TOKEN" || { echo 'Set ECS_SOURCE_REPO_TOKEN with read access to the private ECS source repository.'; exit 1; }
+
       - name: Checkout private ECS agent source
         uses: actions/checkout@v4
         with:
@@ -29,14 +36,20 @@ jobs:
           ref: feature/installers-terminal-policy
           token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
           path: ecs-source
+
       - name: Install build tools and import signing key
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
         run: |
           sudo apt-get update
           sudo apt-get install -y dpkg-dev apt-utils gnupg python3-venv
           printf '%s' "$ECS_APT_SIGNING_KEY" | gpg --batch --import
-          gpg --list-secret-keys --keyid-format LONG
+          gpg --batch --list-secret-keys "$ECS_APT_SIGNING_KEY_ID" >/dev/null || {
+            echo 'ECS_APT_SIGNING_KEY_ID does not identify an imported secret key.' >&2
+            exit 1
+          }
+
       - name: Verify requested source version
         env:
           VERSION: ${{ inputs.version }}
@@ -48,25 +61,29 @@ jobs:
           if requested != actual:
               raise SystemExit(f'version mismatch: requested {requested}, source has {actual}')
           PY
+
       - name: Build Debian package
         env:
           VERSION: ${{ inputs.version }}
         run: ./scripts/build-deb.sh "$VERSION" ecs-source/agent output
+
       - name: Generate and sign APT repository
         env:
           ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
           ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
         run: |
-          test -n "$ECS_APT_SIGNING_KEY_ID" || { echo 'Set ECS_APT_SIGNING_KEY_ID in repository Actions secrets.'; exit 1; }
+          set -euo pipefail
           mkdir -p public/apt/pool/main public/apt/dists/stable/main/binary-all
           cp output/*.deb public/apt/pool/main/
-          dpkg-scanpackages --arch all public/apt/pool/main /dev/null > public/apt/dists/stable/main/binary-all/Packages
-          gzip -9 -k public/apt/dists/stable/main/binary-all/Packages
-          apt-ftparchive release public/apt/dists/stable > public/apt/dists/stable/Release
-          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --clearsign -o public/apt/dists/stable/InRelease public/apt/dists/stable/Release
-          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --armor --detach-sign -o public/apt/dists/stable/Release.gpg public/apt/dists/stable/Release
-          gpg --batch --export "$ECS_APT_SIGNING_KEY_ID" > public/ecs-archive-keyring.gpg
-          test -s public/ecs-archive-keyring.gpg
+          cd public/apt
+          dpkg-scanpackages --arch all pool/main /dev/null > dists/stable/main/binary-all/Packages
+          gzip -9 -k dists/stable/main/binary-all/Packages
+          apt-ftparchive release dists/stable > dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+          gpg --batch --export "$ECS_APT_SIGNING_KEY_ID" > ../ecs-archive-keyring.gpg
+          test -s ../ecs-archive-keyring.gpg
+
       - name: Publish signed feed to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
