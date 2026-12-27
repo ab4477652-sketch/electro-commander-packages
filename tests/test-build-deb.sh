@@ -64,7 +64,7 @@ test -s "$DEB"
 test "$(dpkg-deb -f "$DEB" Package)" = "electro-commander"
 test "$(dpkg-deb -f "$DEB" Version)" = "0.2.0"
 test "$(dpkg-deb -f "$DEB" Architecture)" = "all"
-dpkg-deb -c "$DEB" | grep -q 'electro-commander-agent-0.2.0'
+dpkg-deb -c "$DEB" | grep -q 'electro_commander_agent-0.2.0'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './postinst'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './prerm'
 
