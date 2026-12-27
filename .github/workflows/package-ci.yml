@@ -1,0 +1,18 @@
+name: Package repository CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  builder-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bash
+        run: bash --version
+      - name: Run Debian builder validation tests
+        run: bash tests/test-build-deb.sh
