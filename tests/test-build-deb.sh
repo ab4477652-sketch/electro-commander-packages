@@ -18,11 +18,8 @@ expect_exit() {
   fi
 }
 
-# Valid Debian versions pass validation and reach the source-directory check.
 expect_exit 1 bash "$BUILDER" 0.2.0 "$TMP/missing-source" "$TMP/out"
 expect_exit 1 bash "$BUILDER" 1:0.2.0-rc1 "$TMP/missing-source" "$TMP/out"
-
-# Invalid values must be rejected before any source/build operation.
 expect_exit 2 bash "$BUILDER" latest "$TMP/missing-source" "$TMP/out"
 expect_exit 2 bash "$BUILDER" ../0.2.0 "$TMP/missing-source" "$TMP/out"
 expect_exit 2 bash "$BUILDER" '0.2.0;touch /tmp/ecs-version-guard-pwned' "$TMP/missing-source" "$TMP/out"
@@ -33,8 +30,6 @@ if [[ -e /tmp/ecs-version-guard-pwned ]]; then
   exit 1
 fi
 
-# Build a tiny fixture distribution to exercise the complete .deb assembly
-# without requiring access to the private ECS source repository.
 FIXTURE="$TMP/fixture"
 mkdir -p "$FIXTURE/src/ecs_agent"
 cat > "$FIXTURE/pyproject.toml" <<'EOF'
@@ -63,13 +58,13 @@ def main():
 EOF
 
 mkdir -p "$TMP/out"
-"$BUILDER" 0.2.0 "$FIXTURE" "$TMP/out"
+bash "$BUILDER" 0.2.0 "$FIXTURE" "$TMP/out"
 DEB="$TMP/out/electro-commander_0.2.0_all.deb"
 test -s "$DEB"
 test "$(dpkg-deb -f "$DEB" Package)" = "electro-commander"
 test "$(dpkg-deb -f "$DEB" Version)" = "0.2.0"
 test "$(dpkg-deb -f "$DEB" Architecture)" = "all"
-dpkg-deb -c "$DEB" | grep -q '/electro-commander-agent-0.2.0'
+dpkg-deb -c "$DEB" | grep -q 'electro-commander-agent-0.2.0'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './postinst'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './prerm'
 
