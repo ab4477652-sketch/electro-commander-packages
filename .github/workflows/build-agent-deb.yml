@@ -67,10 +67,17 @@ jobs:
           test "$(dpkg-deb -f "$package" Package)" = "electro-commander"
           test "$(dpkg-deb -f "$package" Version)" = "$VERSION"
           test "$(dpkg-deb -f "$package" Architecture)" = "all"
-          dpkg-deb --contents "$package" | grep -q '/DEBIAN/postinst$'
-          dpkg-deb --contents "$package" | grep -q '/DEBIAN/prerm$'
+
+          # Maintainer scripts live in the package control archive, not payload listing.
+          control_dir="$(mktemp -d)"
+          trap 'rm -rf "$control_dir"' EXIT
+          dpkg-deb --control "$package" "$control_dir"
+          test -s "$control_dir/postinst"
+          test -s "$control_dir/prerm"
+
+          # Verify the executable entry point and the built ECS wheel are in the payload.
           dpkg-deb --contents "$package" | grep -q '/usr/bin/ecs$'
-          dpkg-deb --contents "$package" | grep -q 'electro_commander_agent'
+          dpkg-deb --contents "$package" | grep -q 'electro_commander_agent-'
           dpkg-deb --info "$package"
 
       - name: Upload verified Debian package
