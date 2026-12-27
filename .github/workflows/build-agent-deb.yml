@@ -1,0 +1,82 @@
+name: Build real ECS Debian package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "ECS agent version (must match agent/pyproject.toml)"
+        required: true
+        type: string
+        default: "0.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out package repository
+        uses: actions/checkout@v4
+
+      - name: Check out private ECS source
+        uses: actions/checkout@v4
+        with:
+          repository: ab4477652-sketch/electro-commander
+          ref: feature/installers-terminal-policy
+          token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
+          path: ecs-source
+
+      - name: Validate requested version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$VERSION" ecs-source/agent/pyproject.toml <<'PY'
+          import re
+          import sys
+          import tomllib
+
+          requested, metadata_path = sys.argv[1:]
+          if not re.fullmatch(r"[0-9][A-Za-z0-9.+:~-]*", requested):
+              raise SystemExit("Invalid Debian package version")
+          with open(metadata_path, "rb") as source:
+              actual = tomllib.load(source)["project"]["version"]
+          if requested != actual:
+              raise SystemExit(f"Version mismatch: requested {requested}, source has {actual}")
+          print(f"Building ECS agent {actual}")
+          PY
+
+      - name: Install package build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev python3-venv python3-pip
+
+      - name: Build actual ECS package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash ./scripts/build-deb.sh "$VERSION" ecs-source/agent output
+
+      - name: Verify actual package metadata and contents
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          package="output/electro-commander_${VERSION}_all.deb"
+          test -s "$package"
+          test "$(dpkg-deb -f "$package" Package)" = "electro-commander"
+          test "$(dpkg-deb -f "$package" Version)" = "$VERSION"
+          test "$(dpkg-deb -f "$package" Architecture)" = "all"
+          dpkg-deb --contents "$package" | grep -q '/DEBIAN/postinst$'
+          dpkg-deb --contents "$package" | grep -q '/DEBIAN/prerm$'
+          dpkg-deb --contents "$package" | grep -q '/usr/bin/ecs$'
+          dpkg-deb --contents "$package" | grep -q 'electro_commander_agent'
+          dpkg-deb --info "$package"
+
+      - name: Upload verified Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: electro-commander-debian-${{ inputs.version }}
+          path: output/*.deb
+          if-no-files-found: error
+          retention-days: 14
