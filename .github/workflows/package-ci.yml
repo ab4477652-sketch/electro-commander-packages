@@ -12,7 +12,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Bash
-        run: bash --version
-      - name: Run Debian builder validation tests
+      - name: Check shell syntax
+        run: |
+          bash -n install.sh
+          bash -n scripts/build-deb.sh
+      - name: Run Debian builder validation and fixture package tests
         run: bash tests/test-build-deb.sh
+      - name: Run archive validator tests
+        run: python3 -m unittest discover -s tests -p 'test-*.py' -v
+      - name: Check archive validator syntax
+        run: python3 -m py_compile scripts/validate-agent-archive.py
