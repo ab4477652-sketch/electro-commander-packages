@@ -1,0 +1,87 @@
+name: Build Termux package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "ECS agent version (must match agent/pyproject.toml)"
+        required: true
+        type: string
+        default: "0.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build-aarch64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out package repository
+        uses: actions/checkout@v4
+
+      - name: Check out private ECS source
+        uses: actions/checkout@v4
+        with:
+          repository: ab4477652-sketch/electro-commander
+          ref: feature/installers-terminal-policy
+          token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
+          path: ecs-source
+
+      - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$VERSION" ecs-source/agent/pyproject.toml <<'PY'
+          import sys
+          import tomllib
+          requested, metadata_path = sys.argv[1:]
+          with open(metadata_path, "rb") as source:
+              actual = tomllib.load(source)["project"]["version"]
+          if requested != actual:
+              raise SystemExit(f"Version mismatch: requested {requested}, source has {actual}")
+          PY
+
+      - name: Check out Termux package build system
+        uses: actions/checkout@v4
+        with:
+          repository: termux/termux-packages
+          ref: master
+          path: termux-packages
+
+      - name: Stage ECS source and package recipe
+        run: |
+          mkdir -p termux-packages/sources/electro-commander-agent
+          cp -a ecs-source/agent/. termux-packages/sources/electro-commander-agent/
+          mkdir -p termux-packages/packages/electro-commander
+          cp termux/electro-commander/build.sh termux-packages/packages/electro-commander/build.sh
+          bash -n termux-packages/packages/electro-commander/build.sh
+
+      - name: Build native Termux package
+        working-directory: termux-packages
+        run: |
+          ./scripts/run-docker.sh ./build-package.sh -I -a aarch64 electro-commander
+
+      - name: Verify Termux package
+        working-directory: termux-packages
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(find output -maxdepth 1 -type f -name 'electro-commander_*_all.deb' -print)
+          test "${#packages[@]}" -eq 1
+          package="${packages[0]}"
+          test "$(dpkg-deb -f "$package" Package)" = "electro-commander"
+          test "$(dpkg-deb -f "$package" Architecture)" = "all"
+          test "$(dpkg-deb -f "$package" Depends)" = "python, python-pip, ca-certificates"
+          dpkg-deb --contents "$package" | grep -q '/share/electro-commander/wheels/'
+          control_dir="$(mktemp -d)"
+          dpkg-deb --control "$package" "$control_dir"
+          test -s "$control_dir/postinst"
+          test -s "$control_dir/prerm"
+          rm -rf "$control_dir"
+
+      - name: Upload Termux package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: electro-commander-termux-aarch64-${{ inputs.version }}
+          path: termux-packages/output/electro-commander_*_all.deb
+          if-no-files-found: error
+          retention-days: 14

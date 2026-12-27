@@ -16,9 +16,12 @@ jobs:
         run: |
           bash -n install.sh
           bash -n scripts/build-deb.sh
+          bash -n termux/electro-commander/build.sh
       - name: Run Debian builder validation and fixture package tests
         run: bash tests/test-build-deb.sh
       - name: Run archive validator tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check archive validator syntax
         run: python3 -m py_compile scripts/validate-agent-archive.py
+      - name: Check Termux package recipe invariants
+        run: bash tests/test-termux-recipe.sh
