@@ -1,0 +1,71 @@
+name: Build and publish signed APT repository
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: ECS agent version to package
+        required: true
+        type: string
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate signing configuration
+        env:
+          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+        run: |
+          test -n "$ECS_APT_SIGNING_KEY" || { echo 'Set ECS_APT_SIGNING_KEY in repository Actions secrets.'; exit 1; }
+      - name: Install build tools and import signing key
+        env:
+          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev gnupg python3-pip
+          printf '%s' "$ECS_APT_SIGNING_KEY" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format LONG
+      - name: Download agent source archive
+        env:
+          ECS_SERVER_BASE_URL: https://electro-commander.onrender.com
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p source output
+          curl --fail --silent --show-error --location "$ECS_SERVER_BASE_URL/download/agent.tar.gz" -o source/agent.tar.gz
+          tar -xzf source/agent.tar.gz -C source
+          test -f source/agent/pyproject.toml
+          python3 - "$VERSION" source/agent/pyproject.toml <<'PY'
+          import sys,tomllib
+          requested=sys.argv[1]
+          actual=tomllib.load(open(sys.argv[2],'rb'))['project']['version']
+          if requested != actual: raise SystemExit(f'version mismatch: requested {requested}, source has {actual}')
+          PY
+      - name: Build Debian package
+        run: ./scripts/build-deb.sh '${{ inputs.version }}' source/agent output
+      - name: Generate and sign APT repository
+        env:
+          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
+        run: |
+          test -n "$ECS_APT_SIGNING_KEY_ID" || { echo 'Set ECS_APT_SIGNING_KEY_ID in repository Actions secrets.'; exit 1; }
+          mkdir -p public/apt/pool/main public/apt/dists/stable/main/binary-all
+          cp output/*.deb public/apt/pool/main/
+          dpkg-scanpackages --arch all public/apt/pool/main /dev/null > public/apt/dists/stable/main/binary-all/Packages
+          gzip -9 -k public/apt/dists/stable/main/binary-all/Packages
+          apt-ftparchive release public/apt/dists/stable > public/apt/dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --clearsign -o public/apt/dists/stable/InRelease public/apt/dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --armor --detach-sign -o public/apt/dists/stable/Release.gpg public/apt/dists/stable/Release
+          gpg --batch --export "$ECS_APT_SIGNING_KEY_ID" > public/ecs-archive-keyring.gpg
+          test -s public/ecs-archive-keyring.gpg
+      - name: Publish signed feed to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: public
+          force_orphan: true
