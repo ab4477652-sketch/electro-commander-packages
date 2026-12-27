@@ -32,7 +32,6 @@ jobs:
       - name: Install build tools and import signing key
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
-          ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
         run: |
           sudo apt-get update
           sudo apt-get install -y dpkg-dev apt-utils gnupg python3-venv
@@ -43,16 +42,18 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           python3 - "$VERSION" ecs-source/agent/pyproject.toml <<'PY'
-          import sys,tomllib
-          requested=sys.argv[1]
-          actual=tomllib.load(open(sys.argv[2],'rb'))['project']['version']
-          if requested != actual: raise SystemExit(f'version mismatch: requested {requested}, source has {actual}')
+          import sys, tomllib
+          requested = sys.argv[1]
+          actual = tomllib.load(open(sys.argv[2], 'rb'))['project']['version']
+          if requested != actual:
+              raise SystemExit(f'version mismatch: requested {requested}, source has {actual}')
           PY
       - name: Build Debian package
-        run: ./scripts/build-deb.sh '${{ inputs.version }}' ecs-source/agent output
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./scripts/build-deb.sh "$VERSION" ecs-source/agent output
       - name: Generate and sign APT repository
         env:
-          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
           ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
           ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
         run: |
