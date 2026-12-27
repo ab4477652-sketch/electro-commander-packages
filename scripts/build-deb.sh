@@ -5,9 +5,9 @@ VERSION="${1:?usage: build-deb.sh VERSION AGENT_SOURCE_DIR OUTPUT_DIR}"
 AGENT_SOURCE="${2:?agent source directory required}"
 OUTPUT="${3:?output directory required}"
 
-# Debian versions must begin with a digit. Keep this strict because VERSION
-# is also used in the generated package filename and control metadata.
-if [[ ! "$VERSION" =~ ^[0-9][A-Za-z0-9.+:~-]*$ ]]; then
+# Debian versions must begin with a digit and contain only permitted
+# version characters. Keep '-' first in the character class so it is literal.
+if [[ ! "$VERSION" =~ ^[0-9][-A-Za-z0-9.+:~]*$ ]]; then
   echo "Invalid Debian package version: $VERSION" >&2
   exit 2
 fi
