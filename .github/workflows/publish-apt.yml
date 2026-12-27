@@ -15,37 +15,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate signing configuration
+      - name: Validate publishing configuration
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_SOURCE_REPO_TOKEN: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
         run: |
           test -n "$ECS_APT_SIGNING_KEY" || { echo 'Set ECS_APT_SIGNING_KEY in repository Actions secrets.'; exit 1; }
+          test -n "$ECS_SOURCE_REPO_TOKEN" || { echo 'Set ECS_SOURCE_REPO_TOKEN with read access to the private ECS source repository.'; exit 1; }
+      - name: Checkout private ECS agent source
+        uses: actions/checkout@v4
+        with:
+          repository: ab4477652-sketch/electro-commander
+          ref: feature/installers-terminal-policy
+          token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
+          path: ecs-source
       - name: Install build tools and import signing key
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
           ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev gnupg python3-pip
+          sudo apt-get install -y dpkg-dev apt-utils gnupg python3-venv
           printf '%s' "$ECS_APT_SIGNING_KEY" | gpg --batch --import
           gpg --list-secret-keys --keyid-format LONG
-      - name: Download agent source archive
+      - name: Verify requested source version
         env:
-          ECS_SERVER_BASE_URL: https://electro-commander.onrender.com
           VERSION: ${{ inputs.version }}
         run: |
-          mkdir -p source output
-          curl --fail --silent --show-error --location "$ECS_SERVER_BASE_URL/download/agent.tar.gz" -o source/agent.tar.gz
-          tar -xzf source/agent.tar.gz -C source
-          test -f source/agent/pyproject.toml
-          python3 - "$VERSION" source/agent/pyproject.toml <<'PY'
+          python3 - "$VERSION" ecs-source/agent/pyproject.toml <<'PY'
           import sys,tomllib
           requested=sys.argv[1]
           actual=tomllib.load(open(sys.argv[2],'rb'))['project']['version']
           if requested != actual: raise SystemExit(f'version mismatch: requested {requested}, source has {actual}')
           PY
       - name: Build Debian package
-        run: ./scripts/build-deb.sh '${{ inputs.version }}' source/agent output
+        run: ./scripts/build-deb.sh '${{ inputs.version }}' ecs-source/agent output
       - name: Generate and sign APT repository
         env:
           ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}

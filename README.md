@@ -27,4 +27,4 @@ The eventual package install commands will be `sudo apt install electro-commande
 
 ## Release security
 
-The APT workflow requires `ECS_APT_SIGNING_KEY` and `ECS_APT_SIGNING_KEY_ID` repository Actions secrets. The private signing key must never be committed. The APT source setup script downloads and verifies the published public key. Signature checking is mandatory; no `trusted=yes` shortcut is used.
+The APT workflow requires `ECS_SOURCE_REPO_TOKEN` (read access to the private ECS repository), `ECS_APT_SIGNING_KEY`, and `ECS_APT_SIGNING_KEY_ID` repository Actions secrets. An optional `ECS_APT_SIGNING_KEY_PASSPHRASE` secret protects the signing key. The private signing key must never be committed. The APT source setup script downloads and verifies the published public key. Signature checking is mandatory; no `trusted=yes` shortcut is used.

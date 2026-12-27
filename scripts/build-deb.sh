@@ -8,14 +8,15 @@ command -v python3 >/dev/null || { echo "Python 3 is required" >&2; exit 1; }
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 ROOT="$WORK/root"
 install -d "$ROOT/DEBIAN" "$ROOT/usr/share/electro-commander/wheels" "$ROOT/usr/bin"
-python3 -m pip wheel --wheel-dir "$ROOT/usr/share/electro-commander/wheels" "$AGENT_SOURCE"
+python3 -m venv "$WORK/build-venv"
+"$WORK/build-venv/bin/python" -m pip wheel --wheel-dir "$ROOT/usr/share/electro-commander/wheels" "$AGENT_SOURCE"
 cat > "$ROOT/DEBIAN/control" <<EOF
 Package: electro-commander
 Version: $VERSION
 Section: admin
 Priority: optional
 Architecture: all
-Depends: python3 (>= 3.11), python3-venv, python3-pip, ca-certificates
+Depends: python3 (>= 3.11), python3-venv, ca-certificates
 Maintainer: Electro Commander Maintainers
 Description: Electro Commander per-device remote agent
  Persistent WebSocket-connected ECS agent with interactive first-run pairing.
