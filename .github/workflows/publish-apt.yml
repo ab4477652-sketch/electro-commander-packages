@@ -65,7 +65,7 @@ jobs:
       - name: Build Debian package
         env:
           VERSION: ${{ inputs.version }}
-        run: ./scripts/build-deb.sh "$VERSION" ecs-source/agent output
+        run: bash ./scripts/build-deb.sh "$VERSION" ecs-source/agent output
 
       - name: Generate and sign APT repository
         env:
