@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ab4477652-sketch/electro-commander
-          ref: feature/installers-terminal-policy
+          ref: main
           token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
           path: ecs-source
 
@@ -78,7 +78,18 @@ jobs:
           cd public/apt
           dpkg-scanpackages --arch all pool/main /dev/null > dists/stable/main/binary-all/Packages
           gzip -9 -k dists/stable/main/binary-all/Packages
-          apt-ftparchive release dists/stable > dists/stable/Release
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="Electro Commander" \
+            -o APT::FTPArchive::Release::Label="Electro Commander" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="stable" \
+            -o APT::FTPArchive::Release::Architectures="all" \
+            -o APT::FTPArchive::Release::Components="main" \
+            release dists/stable > dists/stable/Release
+          grep -Fxq 'Suite: stable' dists/stable/Release
+          grep -Fxq 'Codename: stable' dists/stable/Release
+          grep -Fxq 'Components: main' dists/stable/Release
+          grep -Fxq 'Architectures: all' dists/stable/Release
           gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --clearsign -o dists/stable/InRelease dists/stable/Release
           gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
           gpg --batch --export "$ECS_APT_SIGNING_KEY_ID" > ../ecs-archive-keyring.gpg

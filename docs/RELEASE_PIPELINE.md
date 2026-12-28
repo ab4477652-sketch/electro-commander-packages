@@ -1,10 +1,8 @@
-# Release pipeline design
+# Release pipeline
 
-1. A tagged ECS agent release builds a universal Python wheel and source archive.
-2. Linux CI builds Debian `.deb` packages from the versioned artifact.
-3. Termux compatibility is tested separately; package names and Python paths must be verified against current Termux repositories before release.
-4. The package publisher generates `Packages`, `Packages.gz`, and a signed `Release` file.
-5. GitHub Pages serves the APT feed over HTTPS. The public signing key is committed here; the private signing key remains a protected Actions secret.
-6. CI installs the package into clean Debian/Ubuntu and Termux environments and verifies `ecs version`, `ecs doctor`, and first-run pairing prompts without registering a real device.
-
-A package must not be published if signature verification, dependency resolution, or clean-install tests fail.
+1. Update the agent version in `agent/pyproject.toml` and `agent/ecs_agent/__init__.py` together.
+2. Build the Debian package from the private ECS `main` branch and validate package metadata and maintainer scripts.
+3. Build the Termux package from the same `main` branch and verify its metadata and bundled wheels.
+4. Publish the signed APT repository with `Suite: stable`, `Codename: stable`, `Components: main`, and `Architectures: all` metadata.
+5. Keep the public signing key in the Pages feed and the private signing key only in protected Actions secrets.
+6. Test install, upgrade, removal, `ecs --version`, and first-run pairing on clean Debian and Termux environments before advertising a release.

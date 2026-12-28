@@ -7,7 +7,7 @@ on:
         description: "ECS agent version (must match agent/pyproject.toml)"
         required: true
         type: string
-        default: "0.2.0"
+        default: "0.2.1"
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ab4477652-sketch/electro-commander
-          ref: feature/installers-terminal-policy
+          ref: main
           token: ${{ secrets.ECS_SOURCE_REPO_TOKEN }}
           path: ecs-source
 

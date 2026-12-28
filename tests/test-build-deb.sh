@@ -18,12 +18,12 @@ expect_exit() {
   fi
 }
 
-expect_exit 1 bash "$BUILDER" 0.2.0 "$TMP/missing-source" "$TMP/out"
-expect_exit 1 bash "$BUILDER" 1:0.2.0-rc1 "$TMP/missing-source" "$TMP/out"
+expect_exit 1 bash "$BUILDER" 0.2.1 "$TMP/missing-source" "$TMP/out"
+expect_exit 1 bash "$BUILDER" 1:0.2.1-rc1 "$TMP/missing-source" "$TMP/out"
 expect_exit 2 bash "$BUILDER" latest "$TMP/missing-source" "$TMP/out"
-expect_exit 2 bash "$BUILDER" ../0.2.0 "$TMP/missing-source" "$TMP/out"
-expect_exit 2 bash "$BUILDER" '0.2.0;touch /tmp/ecs-version-guard-pwned' "$TMP/missing-source" "$TMP/out"
-expect_exit 2 bash "$BUILDER" 0.2.0/evil "$TMP/missing-source" "$TMP/out"
+expect_exit 2 bash "$BUILDER" ../0.2.1 "$TMP/missing-source" "$TMP/out"
+expect_exit 2 bash "$BUILDER" '0.2.1;touch /tmp/ecs-version-guard-pwned' "$TMP/missing-source" "$TMP/out"
+expect_exit 2 bash "$BUILDER" 0.2.1/evil "$TMP/missing-source" "$TMP/out"
 
 if [[ -e /tmp/ecs-version-guard-pwned ]]; then
   echo 'Version input unexpectedly executed a shell command' >&2
@@ -39,7 +39,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "electro-commander-agent"
-version = "0.2.0"
+version = "0.2.1"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -50,7 +50,7 @@ ecs = "ecs_agent.cli:main"
 where = ["src"]
 EOF
 cat > "$FIXTURE/src/ecs_agent/__init__.py" <<'EOF'
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 EOF
 cat > "$FIXTURE/src/ecs_agent/cli.py" <<'EOF'
 def main():
@@ -58,13 +58,13 @@ def main():
 EOF
 
 mkdir -p "$TMP/out"
-bash "$BUILDER" 0.2.0 "$FIXTURE" "$TMP/out"
-DEB="$TMP/out/electro-commander_0.2.0_all.deb"
+bash "$BUILDER" 0.2.1 "$FIXTURE" "$TMP/out"
+DEB="$TMP/out/electro-commander_0.2.1_all.deb"
 test -s "$DEB"
 test "$(dpkg-deb -f "$DEB" Package)" = "electro-commander"
-test "$(dpkg-deb -f "$DEB" Version)" = "0.2.0"
+test "$(dpkg-deb -f "$DEB" Version)" = "0.2.1"
 test "$(dpkg-deb -f "$DEB" Architecture)" = "all"
-dpkg-deb -c "$DEB" | grep -q 'electro_commander_agent-0.2.0'
+dpkg-deb -c "$DEB" | grep -q 'electro_commander_agent-0.2.1'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './postinst'
 dpkg-deb --ctrl-tarfile "$DEB" | tar -tf - | grep -q './prerm'
 

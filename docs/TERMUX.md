@@ -1,30 +1,7 @@
 # Native Termux package
 
-The Termux package recipe lives at `termux/electro-commander/build.sh`.
-It uses the official `termux-packages` build system rather than reusing
-the Ubuntu/Debian package.
+The Termux package recipe lives at `termux/electro-commander/build.sh` and uses the official `termux-packages` build system.
 
-## Build and verification
+The workflow checks out the current `main` branch of the private ECS source, validates that the requested package version matches `agent/pyproject.toml`, stages the pure-Python agent and builds an `aarch64` Termux package. Python wheels are bundled so post-install does not need PyPI access.
 
-Run the **Build Termux package** workflow manually. It checks out the private
-ECS agent source, stages it as a local source directory for the official
-Termux builder, builds for the `aarch64` target, verifies package metadata
-and maintainer scripts, and uploads a short-lived CI artifact.
-
-The recipe is platform-independent because the agent and its Python wheels
-are pure Python. It depends on Termux `python`, `python-pip`, and
-`ca-certificates`. Python wheels are bundled in the package so installation
-does not need to fetch the ECS application or its Python dependencies from
-PyPI. The post-install script installs those bundled wheels using Termux's
-Python environment.
-
-## Current limitations
-
-- This workflow builds and verifies an artifact; it does not publish an APT
-  repository or make `pkg install electro-commander` available.
-- The package has only been targeted at aarch64 in CI so far. Other Termux
-  architectures need separate builds and device testing.
-- A real install/upgrade/removal test on a clean Termux app is still required
-  before advertising the package as ready for general use.
-- The source is pinned to the configured ECS feature branch and version
-  validation prevents accidentally packaging a different agent version.
+The current workflow uploads a CI artifact; it does not publish a Termux package repository. Only aarch64 has been targeted so far. A real clean-install, upgrade, removal and runtime pairing test on Termux is required before general release.
