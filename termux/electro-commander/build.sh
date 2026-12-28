@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE="https://github.com/ab4477652-sketch/electro-commander"
 TERMUX_PKG_DESCRIPTION="Electro Commander per-device remote agent"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Electro Commander Maintainers"
-TERMUX_PKG_VERSION="0.2.1"
+TERMUX_PKG_VERSION="0.2.2"
 TERMUX_PKG_SRCURL="file:///home/builder/termux-packages/sources/electro-commander-agent"
 TERMUX_PKG_SHA256=SKIP_CHECKSUM
 TERMUX_PKG_DEPENDS="python, python-pip, ca-certificates"
@@ -31,21 +31,21 @@ termux_step_make_install() {
 }
 
 termux_step_create_debscripts() {
-    cat > ./postinst <<EOF
-#!$TERMUX_PREFIX/bin/sh
+    cat > ./postinst <<'POSTINST'
+#!/data/data/com.termux/files/usr/bin/sh
 set -e
-"$TERMUX_PREFIX/bin/python" -m pip install --no-index \
-    --find-links "$TERMUX_PREFIX/share/electro-commander/wheels" \
-    "electro-commander-agent==$TERMUX_PKG_VERSION"
-EOF
-    chmod 0755 ./postinst
-
-    cat > ./prerm <<EOF
-#!$TERMUX_PREFIX/bin/sh
+"$PREFIX/bin/python" -m pip install --no-index \
+    --find-links "$PREFIX/share/electro-commander/wheels" \
+    "electro-commander-agent==0.2.2"
+POSTINST
+    cat > ./prerm <<'PRERM'
+#!/data/data/com.termux/files/usr/bin/sh
 set -e
 if [ "${1:-}" = "remove" ]; then
-    "$TERMUX_PREFIX/bin/python" -m pip uninstall -y electro-commander-agent || true
+    "$PREFIX/bin/python" -m pip uninstall -y electro-commander-agent || true
 fi
-EOF
-    chmod 0755 ./prerm
+PRERM
+    chmod 0755 ./postinst ./prerm
+    sh -n ./postinst
+    sh -n ./prerm
 }

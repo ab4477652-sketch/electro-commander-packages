@@ -7,7 +7,7 @@ on:
         description: "ECS agent version (must match agent/pyproject.toml)"
         required: true
         type: string
-        default: "0.2.1"
+        default: "0.2.2"
 
 permissions:
   contents: read
@@ -79,6 +79,8 @@ jobs:
           dpkg-deb --control "$package" "$control_dir"
           test -s "$control_dir/postinst"
           test -s "$control_dir/prerm"
+          sh -n "$control_dir/postinst"
+          sh -n "$control_dir/prerm"
           rm -rf "$control_dir"
 
       - name: Upload Termux package artifact
