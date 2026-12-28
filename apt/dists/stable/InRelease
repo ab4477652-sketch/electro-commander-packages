@@ -1,0 +1,36 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Date: Mon, 28 Dec 2026 04:34:06 +0000
+MD5Sum:
+ 881fcedd6eca6f5bcada54b8551ad1b5               38 Release
+ 16f402d44d38eaeb186162c862e06efb              554 main/binary-all/Packages
+ 7d45ce604bf0d986e2e245068d7eb63c              407 main/binary-all/Packages.gz
+SHA1:
+ 7aa3322fc54dcba7ec1fb6d50a95c557a6fdc88b               38 Release
+ e6d5683dd19093f19f76d26e6259d08a66749156              554 main/binary-all/Packages
+ bf7e91374bf6d5883334428a69adce50bc736478              407 main/binary-all/Packages.gz
+SHA256:
+ a7f105f015483600b149e54c37be6fd9f7a902500c83efa4f6bc36bb257ab3e0               38 Release
+ 558ec05074b749436975548f00517f560ea982862cd4914a5e2b5db58c35c97d              554 main/binary-all/Packages
+ 5c4312544e2f3245414ee1f6ccbcd30a7f97d1ebf0b384f22ec22a284272e9cb              407 main/binary-all/Packages.gz
+SHA512:
+ 4329507ef09d6d77165e48506333c7c10ec46682bcea77a9479b8d0197f6275866050521612e6dc0ced67be7ae74c890d1ec31612da8c238c0bb3df20371ba12               38 Release
+ 94b5aad70fa856e3b1851a6c29c8786750d86f8a5c03e9dcb32f6efc649451df3486230ac368ba09b74a172a8e10ab14c71a65e5a6420753543c967529c0f61c              554 main/binary-all/Packages
+ 95b51d97f6a1d8575f6e4ff73ede8856822b5b2190c1bd51a72fcc2def039cafeb9a7b93915e0917442ca8faec4a21fddc6bc3c27e4737234646e568c3a93667              407 main/binary-all/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEMIzQiole4syr2zQglGoU1ud14mMFAmsx5r4ACgkQlGoU1ud1
+4mMQSBAAlJ3lq2tvXzRVf/R4kRQnATALfTxfQ21LMnTH2XXUl6mSrT2YNmR1ZjND
+XeFno3oaHxFz0oWhVxwe4L6VPyeqdlQTg33cXfrccRSQYSSG8fFHLh7N2PulUiJe
+DMlYnveFnTM/9RcmeGoWdUdZoIfCWZNL+W3S+3mZ3kaQMN5fBIQgmoUiiezciCT+
+GFEJ+5ti9xKZ1Xh0/p8IMlc8I50let0YxtyqNaT+dux+mQMK7xYLYV4v+rPsSIZM
+nUZkTBCqfS8/bf5ERV3KcyerraGvShTokYbUxaZZinC0r92idxXE5IkFZesc4tW0
+2X8g8+wsNCDck+d6gkEOlyteaTji6vfJDwCZCLzOecDd32UK9cdUHtTKR4pMaDao
+vE+68lRiIZ3LDChXIDZqraQY+qa2/6e4wMEo3IhKGWHGHMTrSuwuql0A5UrZJg93
+NY8+EPXYZ8Gn9pTK4QaTvzilsngdpepfhLSVduGzRV5CQkn5wmupaJWDMFyAihTw
+AcGXqQOWDriyBNSk+KhFPxnkK5JtSihO2d7z3xzE37VR3aLO9ssH2j0SETQsv/Ju
+G8BdwEVa0Hky/zJ1zrgQq2lLHMgL9DAFqLa0qf4kjH+qS5qWlZPIdJ4weLPEmeKQ
+2Xj8bevlErIs1HaCdJ7aOeLG4oF3h25BMoTxgywqQCCBYKlCwn8=
+=n0yH
+-----END PGP SIGNATURE-----
