@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   workflow_run:
-    workflows: ["Build Termux"]
+    workflows: ["Build Termux package"]
     types: [completed]
     branches: [main]
 
