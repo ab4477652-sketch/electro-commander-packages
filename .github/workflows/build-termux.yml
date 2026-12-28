@@ -7,7 +7,7 @@ on:
         description: "ECS agent version (must match agent/pyproject.toml)"
         required: true
         type: string
-        default: "0.2.1"
+        default: "0.2.2"
 
 permissions:
   contents: read
@@ -75,20 +75,20 @@ jobs:
           control_dir="$(mktemp -d)"
           dpkg-deb --raw-extract "$package" "$control_dir"
           cat > "$control_dir/DEBIAN/postinst" <<'POSTINST'
-#!/data/data/com.termux/files/usr/bin/sh
-set -e
-"$PREFIX/bin/python" -m pip install --no-index \
-    --find-links "$PREFIX/share/electro-commander/wheels" \
-    "electro-commander-agent==@AGENT_VERSION@"
-POSTINST
+          #!/data/data/com.termux/files/usr/bin/sh
+          set -e
+          "$PREFIX/bin/python" -m pip install --no-index \
+              --find-links "$PREFIX/share/electro-commander/wheels" \
+              "electro-commander-agent==@AGENT_VERSION@"
+          POSTINST
           sed -i "s/@AGENT_VERSION@/${AGENT_VERSION}/" "$control_dir/DEBIAN/postinst"
           cat > "$control_dir/DEBIAN/prerm" <<'PRERM'
-#!/data/data/com.termux/files/usr/bin/sh
-set -e
-if [ "${1:-}" = "remove" ]; then
-    "$PREFIX/bin/python" -m pip uninstall -y electro-commander-agent || true
-fi
-PRERM
+          #!/data/data/com.termux/files/usr/bin/sh
+          set -e
+          if [ "${1:-}" = "remove" ]; then
+              "$PREFIX/bin/python" -m pip uninstall -y electro-commander-agent || true
+          fi
+          PRERM
           chmod 0755 "$control_dir/DEBIAN/postinst" "$control_dir/DEBIAN/prerm"
           sh -n "$control_dir/DEBIAN/postinst"
           sh -n "$control_dir/DEBIAN/prerm"
