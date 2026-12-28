@@ -1,0 +1,107 @@
+name: Publish signed Termux APT repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build Termux workflow run ID containing the .deb artifact
+        required: true
+        type: string
+  workflow_run:
+    workflows: ["Build Termux"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: electro-commander-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate signing configuration
+        env:
+          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
+        run: |
+          test -n "$ECS_APT_SIGNING_KEY" || { echo 'Set ECS_APT_SIGNING_KEY in repository Actions secrets.'; exit 1; }
+          test -n "$ECS_APT_SIGNING_KEY_ID" || { echo 'Set ECS_APT_SIGNING_KEY_ID in repository Actions secrets.'; exit 1; }
+
+      - name: Download Termux package artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          path: incoming
+
+      - name: Install repository tools and import signing key
+        env:
+          ECS_APT_SIGNING_KEY: ${{ secrets.ECS_APT_SIGNING_KEY }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils gnupg
+          printf '%s' "$ECS_APT_SIGNING_KEY" | gpg --batch --import
+          gpg --batch --list-secret-keys "$ECS_APT_SIGNING_KEY_ID" >/dev/null
+
+      - name: Validate and stage Termux package
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(find incoming -type f -name '*.deb' -print)
+          test "${#packages[@]}" -eq 1 || {
+            echo "Expected exactly one Termux .deb artifact, found ${#packages[@]}." >&2
+            exit 1
+          }
+          package="${packages[0]}"
+          test "$(dpkg-deb -f "$package" Package)" = "electro-commander"
+          test "$(dpkg-deb -f "$package" Architecture)" = "all"
+          version="$(dpkg-deb -f "$package" Version)"
+          test -n "$version"
+          mkdir -p public/termux/pool/main
+          cp "$package" "public/termux/pool/main/electro-commander_${version}_all.deb"
+          printf '%s\n' "$version" > public/termux/PACKAGE_VERSION
+
+      - name: Generate and sign Termux repository metadata
+        env:
+          ECS_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ECS_APT_SIGNING_KEY_PASSPHRASE }}
+          ECS_APT_SIGNING_KEY_ID: ${{ secrets.ECS_APT_SIGNING_KEY_ID }}
+        run: |
+          set -euo pipefail
+          cd public/termux
+          mkdir -p dists/stable/main/binary-aarch64
+          dpkg-scanpackages --arch all pool/main /dev/null > dists/stable/main/binary-aarch64/Packages
+          gzip -9 -k -f dists/stable/main/binary-aarch64/Packages
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="Electro Commander" \
+            -o APT::FTPArchive::Release::Label="Electro Commander Termux" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="stable" \
+            -o APT::FTPArchive::Release::Architectures="aarch64" \
+            -o APT::FTPArchive::Release::Components="main" \
+            release dists/stable > dists/stable/Release
+          grep -Fxq 'Suite: stable' dists/stable/Release
+          grep -Fxq 'Codename: stable' dists/stable/Release
+          grep -Fxq 'Components: main' dists/stable/Release
+          grep -Fxq 'Architectures: aarch64' dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$ECS_APT_SIGNING_KEY_PASSPHRASE" --local-user "$ECS_APT_SIGNING_KEY_ID" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+          gpg --batch --export "$ECS_APT_SIGNING_KEY_ID" > electro-commander-keyring.gpg
+          test -s electro-commander-keyring.gpg
+          gpg --batch --verify dists/stable/Release.gpg dists/stable/Release
+
+      - name: Publish Termux feed without removing Debian feed
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: public
+          keep_files: true
+          force_orphan: false
