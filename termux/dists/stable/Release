@@ -1,0 +1,23 @@
+Architectures: aarch64
+Codename: stable
+Components: main
+Date: Mon, 28 Dec 2026 05:39:56 +0000
+Label: Electro Commander Termux
+Origin: Electro Commander
+Suite: stable
+MD5Sum:
+ 5574574b3cbbb5bc37bd8dab76286c9a              167 Release
+ b308b2f2887f3cc9e18b4f182388dfea              513 main/binary-aarch64/Packages
+ 2a53388e0401aa08dd017b7c1ca58c08              365 main/binary-aarch64/Packages.gz
+SHA1:
+ a7bd55680ba5154bf4768f64ec53deeb98cd46ac              167 Release
+ 421a92183e7d25bc5e036f90c0c22783102aec91              513 main/binary-aarch64/Packages
+ af97e822cde247a317c597015a38cef88c328428              365 main/binary-aarch64/Packages.gz
+SHA256:
+ 4520327cd54ca409cf989001e47d6aab01d29f58b0513641fb63a061bb9d9e67              167 Release
+ 9abc5a632c9649e3bf2a85f155e66e2025424077e28b1a20f59e39156b60b830              513 main/binary-aarch64/Packages
+ 4c07813d3b001ac7477930912a0cd69dd7553400bf741648f93adbd50ddedb09              365 main/binary-aarch64/Packages.gz
+SHA512:
+ 3ff373dfdfd9c1b97026f79148d363c45f126dcd7e0412cc4cda500a34cedefbf77950c2d3ed8b9e960e525166a3ddf1d216cda34db81f357738152d1eea8704              167 Release
+ 9f41347a4cc8c56d4f35619ef09bb9a4c80422d50bac59c72f012749abad6366f321f547c390c476d5a75c6a9a400233bd2df0979652617a52a418ccf5ec1aa5              513 main/binary-aarch64/Packages
+ 68523acb8d9b6254af7654704f61f3896adffa3d7f87878f0eb1e0ebae2ec0f7fbd95e969a5b6f4c63310e30e53e7a5f9b876e17ddab816461f78d5accfbd6ce              365 main/binary-aarch64/Packages.gz
