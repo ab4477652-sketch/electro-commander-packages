@@ -7,7 +7,7 @@ on:
         description: "ECS agent version (must match agent/pyproject.toml)"
         required: true
         type: string
-        default: "0.4.0"
+        default: "0.5.0"
 
 permissions:
   contents: read
