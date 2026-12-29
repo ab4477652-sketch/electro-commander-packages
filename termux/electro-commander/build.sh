@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE="https://github.com/ab4477652-sketch/electro-commander"
 TERMUX_PKG_DESCRIPTION="Electro Commander per-device remote agent"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Electro Commander Maintainers"
-TERMUX_PKG_VERSION="0.2.2"
+TERMUX_PKG_VERSION="0.4.0"
 TERMUX_PKG_SRCURL="file:///home/builder/termux-packages/sources/electro-commander-agent"
 TERMUX_PKG_SHA256=SKIP_CHECKSUM
 TERMUX_PKG_DEPENDS="python, python-pip, ca-certificates"
@@ -36,7 +36,7 @@ termux_step_create_debscripts() {
 set -e
 "$PREFIX/bin/python" -m pip install --no-index \
     --find-links "$PREFIX/share/electro-commander/wheels" \
-    "electro-commander-agent==0.2.2"
+    "electro-commander-agent==0.4.0"
 POSTINST
     cat > ./prerm <<'PRERM'
 #!/data/data/com.termux/files/usr/bin/sh
