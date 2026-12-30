@@ -1,23 +1,23 @@
 Architectures: aarch64
 Codename: stable
 Components: main
-Date: Tue, 29 Dec 2026 06:58:08 +0000
+Date: Wed, 30 Dec 2026 09:21:18 +0000
 Label: Electro Commander Termux
 Origin: Electro Commander
 Suite: stable
 MD5Sum:
- c430cdd2fe83d9531dd3e7979ca8952d              167 Release
- 09e45882bd7bb884cfeee482c72c9edf              513 main/binary-aarch64/Packages
- 6a46214280ddaa6d0ba6c4211cfbfd48              367 main/binary-aarch64/Packages.gz
+ 3bf95ed70bc39414e96154aae1e4e182              167 Release
+ 5d83d446d9cfb4043bf35b3ebcb91487              513 main/binary-aarch64/Packages
+ 4ce4c8dc96969c45168c421270ff3bbd              363 main/binary-aarch64/Packages.gz
 SHA1:
- 5075c54f88a7d7f9d89abe9ee2697055183eb896              167 Release
- 3840e206a4886ca32c322a1c11b9511e6ee68a81              513 main/binary-aarch64/Packages
- 03932c98ae6f2d912cc9b5beecba54752608ad95              367 main/binary-aarch64/Packages.gz
+ bd8514bb9f9191f45fbc479961cc45c23758c5c4              167 Release
+ 9fe90af702b75cdd76f94601e4ccf8aa930351ec              513 main/binary-aarch64/Packages
+ 43bcc926562f0e547f20030d7171b11892581868              363 main/binary-aarch64/Packages.gz
 SHA256:
- 6f03d773bb4e36ad4d0357f5b8c294bf719e56b3f49924be5be3163d622e1099              167 Release
- 8de452d97d4818c2f4cd31ceecbac704dc5563bab6d51c57f5ea60920d07a3f3              513 main/binary-aarch64/Packages
- 0ba19c447f8dbd4a6385434b2394f0fe43f4ddf1f86a12c87d051c1ae5c599de              367 main/binary-aarch64/Packages.gz
+ 6ba10c49d2bf67fd7d4abbb488e937d5e102984b113614eb52c23515b1142e55              167 Release
+ ebe1fe99707419e08a21e463ff8bde4e6294a54bbbd5f5d8062f7c2598bbe2ac              513 main/binary-aarch64/Packages
+ 0dce425ed6c1a8eb3b28855afa9d53cbb74db62ff5dfa148cc3e68439913d094              363 main/binary-aarch64/Packages.gz
 SHA512:
- 39e136b09bdb2f9a10463d2bb5d3ae146ce0e682caa7d01ca32786c1699eec00b78094aa85db290a770c8ff69d3e0071ad8b2b56f2ed20e7e5a103cde9aba974              167 Release
- 26557b1da6b7899c35cd462c928dc0ce06d11286b840ac398f168ce832a4d5848192a90d72e1d92eb0ff8e6aabeffba83a5d0d502e0f5043bff72cd8451eff79              513 main/binary-aarch64/Packages
- 3541bb757dd6c96ca2a56084f75fef2e03fc37d6a50f9a2ccd09eb3f9bc9387fd5dd3637f4119d2953a2dd99c274fcdbd6cef31c8066df63c026d8fb12b96ce1              367 main/binary-aarch64/Packages.gz
+ e9e5dc34c5a13d60e235c2bb1ebab320cf90c99264148e0ac3b9a90d7dff22285bcb6101261d74e14b612b4502831b2083c62ca4e4e23106ca2f0f73bb00a481              167 Release
+ 7f18abf690765d5467abc2b377777c9f455c291660d8647e97fc2dfaf4614e637090360d8b6dd289e7610153c5a2cec43e69efb963d98a836e3e2c75b1e8177b              513 main/binary-aarch64/Packages
+ cd63a1cc7ce845ab7bef27d1943755547284592ecae0873d4ad7fd1cd5cd2ce42757a1ef4ce559c645d401e735c87ac4087215af4bd8804ec177add1a66ed2a3              363 main/binary-aarch64/Packages.gz
