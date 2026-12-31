@@ -1,13 +1,13 @@
 Package: electro-commander
-Version: 1.0.2
+Version: 1.0.3
 Architecture: all
 Maintainer: Electro Commander Maintainers
 Depends: python3 (>= 3.11), python3-venv, ca-certificates
-Filename: pool/main/electro-commander_1.0.2_all.deb
-Size: 184732
-MD5sum: dea04ca45febd2e62c37a7a1f393f90d
-SHA1: b1a02cde6d618527c1549274c8db193fc2f27e48
-SHA256: b140b15c492035f2feddc230cd0eaac3863fe8169d5c8862b40972e12e9b8beb
+Filename: pool/main/electro-commander_1.0.3_all.deb
+Size: 186888
+MD5sum: 193260afafa7e62f64b55241055a6699
+SHA1: 03d7eaab10c29287155204cbd6638da57f9e48d9
+SHA256: 6574c031eb871fb3cb90ebfdfe178588e806166c1a21b3557476669eb7ae6419
 Section: admin
 Priority: optional
 Description: Electro Commander per-device remote agent
